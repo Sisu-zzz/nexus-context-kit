@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS — 工位交接卡 · 本地项目续接套件</title>
+<style>
+:root{
+  --paper:#F5F2EB;--card:#FFFDF9;--ink:#1C1B18;--muted:#5D584F;--line:#DDD6C7;--line-soft:#EAE4D8;
+  --green:#1F5E4B;--green-bg:#EBF3F0;--red:#C83E2B;--red-bg:#FBECE9;--brass:#B87333;--term:#1C1B18;
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Helvetica Neue",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--paper);color:var(--ink)}
+body{
+  margin:0;font:15px/1.68 var(--sans);color:var(--ink);
+  background:
+    radial-gradient(rgba(28,27,24,.035) 1px,transparent 0) 0 0/18px 18px,
+    linear-gradient(180deg,#F7F4EE 0%,var(--paper) 100%);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 56px}
+.mast{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding-bottom:14px;border-bottom:1px solid var(--line);
+  font:12px/1.2 var(--mono);letter-spacing:.08em;color:var(--muted);
+}
+.brand{color:var(--ink);font-weight:700;letter-spacing:.14em}
+.brand span{font-weight:400;color:var(--muted);letter-spacing:.04em}
+.mast-note{display:flex;gap:14px;flex-wrap:wrap}
+.mast-note a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent}
+.mast-note a:hover,.mast-note a:focus-visible{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* Editorial handoff card */
+.sheet{
+  position:relative;margin-top:26px;background:var(--card);
+  border:1px solid var(--line);border-radius:3px;padding:30px 28px 26px;
+  box-shadow:0 1px 2px rgba(28,27,24,.06),0 14px 34px -16px rgba(28,27,24,.18),0 2px 0 #EFEAE0;
+}
+.sheet::before{
+  content:"";position:absolute;top:0;left:28px;width:54px;height:4px;background:var(--brass);
+}
+.kicker{font:11px/1.2 var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin:0 0 12px}
+h1{
+  font:700 clamp(27px,5.4vw,40px)/1.22 var(--serif);letter-spacing:-.01em;
+  margin:0 0 14px;color:var(--ink);
+}
+.lead{font-size:16px;color:var(--muted);margin:0 0 22px;max-width:56ch}
+.draft-strip{
+  margin:0 0 24px;padding:12px 14px;border-left:2px solid var(--line);
+  background:rgba(245,242,235,.65);font-size:13px;color:#7D776C;
+}
+.draft-strip s{text-decoration-color:#A8A092}
+.draft-strip strong{display:block;margin-top:6px;color:var(--ink);font-weight:600}
+.hero-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:6px}
+.cta{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 18px;
+  background:var(--ink);color:var(--card);text-decoration:none;border-radius:2px;
+  font-size:14px;font-weight:600;letter-spacing:.02em;border:1px solid var(--ink);
+  transition:background .15s,transform .15s;
+}
+.cta:hover,.cta:focus-visible{background:var(--green);border-color:var(--green)}
+.stamp{
+  display:inline-block;padding:4px 9px;border:1.5px solid var(--green);color:var(--green);
+  background:var(--green-bg);font:700 11px/1.1 var(--mono);letter-spacing:.1em;
+  transform:rotate(-2deg);border-radius:2px;white-space:nowrap;
+}
+.stamp.red{border-color:var(--red);color:var(--red);background:var(--red-bg);transform:rotate(2deg)}
+.stamp.muted{border-color:var(--muted);color:var(--muted);background:#F2EFE8;transform:none}
+
+/* Section rules */
+.perf{
+  margin:36px 0 28px;border:0;border-top:1px dashed #CBC3B3;height:0;position:relative;
+}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px}
+h2{font:700 22px/1.3 var(--serif);margin:0}
+.honest-tag{
+  font:11px/1.3 var(--mono);color:var(--muted);background:#ECE7DC;
+  padding:3px 8px;border-radius:2px;
+}
+
+/* Beat 2: 3-act interactive walkthrough */
+.demo-shell{
+  background:var(--card);border:1px solid var(--line);border-radius:3px;
+  box-shadow:0 1px 2px rgba(28,27,24,.05),0 10px 26px -16px rgba(28,27,24,.15);
+  overflow:hidden;
+}
+.act-bar{
+  display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);
+  background:#F8F5EE;
+}
+.act-btn{
+  appearance:none;border:0;border-right:1px solid var(--line);background:transparent;
+  padding:12px 10px;text-align:left;cursor:pointer;color:var(--muted);
+  font:inherit;transition:background .15s,color .15s;
+}
+.act-btn:last-child{border-right:0}
+.act-btn small{display:block;font:11px/1.2 var(--mono);letter-spacing:.06em;margin-bottom:3px}
+.act-btn b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.act-btn[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:inset 0 3px 0 var(--brass)}
+.act-btn:hover{background:rgba(255,253,249,.7)}
+.act-btn:focus-visible,.nav-btn:focus-visible,.cta:focus-visible,a:focus-visible{
+  outline:2px solid var(--green);outline-offset:2px;
+}
+.stage{padding:22px 24px}
+.stage-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.actor{font:600 13px/1.3 var(--mono);color:var(--ink)}
+.ledger{
+  width:100%;border-collapse:collapse;margin:0 0 16px;font-size:14px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.ledger th,.ledger td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.ledger tr:last-child th,.ledger tr:last-child td{border-bottom:0}
+.ledger th{width:92px;font:12px/1.5 var(--mono);color:var(--muted);font-weight:500}
+.ver{
+  display:inline-block;padding:1px 7px;border:1px solid var(--brass);color:var(--brass);
+  font:700 12px/1.3 var(--mono);border-radius:2px;
+}
+.mono-val{font-family:var(--mono);font-size:13px;word-break:break-word}
+.note-box{
+  padding:11px 14px;border-radius:2px;font-size:13.5px;margin-bottom:16px;
+  border-left:3px solid var(--green);background:var(--green-bg);color:#174738;
+}
+.note-box.conflict{border-left-color:var(--red);background:var(--red-bg);color:#8C2719}
+.note-box.neutral{border-left-color:var(--brass);background:#F8F4EC;color:var(--ink)}
+.stage-foot{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+  padding-top:12px;border-top:1px solid var(--line-soft);
+}
+.step-nav{display:flex;gap:8px}
+.nav-btn{
+  appearance:none;background:var(--paper);border:1px solid var(--line);border-radius:2px;
+  padding:6px 12px;font:13px/1.2 var(--sans);color:var(--ink);cursor:pointer;
+}
+.nav-btn:disabled{opacity:.42;cursor:not-allowed}
+.nav-btn:not(:disabled):hover{border-color:var(--ink)}
+.snap-meta{font:11.5px/1.4 var(--mono);color:var(--muted)}
+
+/* Beat 3: Starter path */
+.paths{
+  background:var(--card);border:1px solid var(--line);border-radius:3px;
+  padding:22px 24px;box-shadow:0 1px 2px rgba(28,27,24,.05);
+}
+.path-row{display:grid;grid-template-columns:136px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.path-row:first-child{padding-top:0}
+.path-row:last-child{padding-bottom:0;border-bottom:0}
+.path-label{font:600 12px/1.5 var(--mono);color:var(--muted)}
+.path-label strong{display:block;font:700 15px/1.35 var(--serif);color:var(--ink);margin-top:2px}
+.cmd{
+  margin:8px 0 6px;padding:10px 12px;background:var(--term);color:#F5F2EB;
+  border-radius:2px;font:12.5px/1.55 var(--mono);overflow-x:auto;
+}
+.cmd .dim{color:#9E988C}
+.inline-link{color:var(--green);font-weight:600;text-decoration:none;border-bottom:1px solid rgba(31,94,75,.35)}
+.inline-link:hover{border-bottom-color:var(--green)}
+.bounds{
+  margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);
+  font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px;
+}
+.bounds b{color:var(--ink);font-weight:600}
+footer{
+  margin-top:26px;font:12px/1.6 var(--mono);color:var(--muted);
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+
+@media (max-width:600px){
+  .wrap{padding:14px 12px 40px}
+  .sheet,.stage,.paths{padding:20px 16px}
+  .sheet::before{left:16px}
+  .act-bar{grid-template-columns:1fr}
+  .act-btn{border-right:0;border-bottom:1px solid var(--line);padding:10px 14px}
+  .act-btn:last-child{border-bottom:0}
+  .path-row{grid-template-columns:1fr;gap:6px}
+  .ledger th{width:76px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .stamp,.stamp.red{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="brand">NEXUS <span>/ nexus-context-kit</span></div>
+    <nav class="mast-note" aria-label="页面章节">
+      <a href="#walkthrough">三幕演示</a>
+      <a href="#start">起步路径</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Beat 1: Emotional Hook -->
+    <section class="sheet" aria-labelledby="hero-title">
+      <svg aria-hidden="true" width="44" height="14" viewBox="0 0 44 14" style="position:absolute;top:16px;right:20px;opacity:.55">
+        <path d="M0 7h44M10 2v10M22 0v14M34 2v10" stroke="#B87333" stroke-width="1" fill="none"/>
+      </svg>
+      <p class="kicker">WORKBENCH HANDOFF CARD · 工位交接卡</p>
+      <h1 id="hero-title">每次开新对话，都要重新自我介绍？</h1>
+      <p class="lead">问题不在 AI 记性差，而在于把聊天草稿纸当成了项目台账。合上窗口前留一张单文件交接卡，每个主题只记一条当前“下一步”、版本号与依据，换工具也能直接接棒。</p>
+      <div class="draft-strip">
+        <s>“你好，我之前做到……不对那是旧草稿，A 方案试过不行，后来好像改了 B……”</s>
+        <strong>交给下一个窗口的不是万字废话，而是受版本保护的一条当前结论。</strong>
+      </div>
+      <div class="hero-foot">
+        <a class="cta" href="#walkthrough">操作三幕防写脏演示 ↓</a>
+        <span class="stamp">HANDOFF READY</span>
+      </div>
+    </section>
+
+    <hr class="perf">
+
+    <!-- Beat 2: 3-Act Interactive Walkthrough -->
+    <section id="walkthrough" aria-labelledby="demo-title">
+      <div class="sec-head">
+        <h2 id="demo-title">两个窗口同时改，怎么不把新进度盖脏？</h2>
+        <span class="honest-tag">离线快照回放 · 虚构台灯案例 · 无 AI 调用</span>
+      </div>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:14px">
+        下方内容直接来自 CLI 离线验证快照（<code>synthetic:lamp</code>），演示本地乐观锁如何拦截过期写入。页面仅在浏览器本地切换三幕状态，不联网也不调用任何模型。
+      </p>
+
+      <div class="demo-shell">
+        <div class="act-bar" role="group" aria-label="演示幕次切换">
+          <button type="button" class="act-btn" data-act="0" aria-pressed="true">
+            <small>ACT 01 · A / v1</small>
+            <b>读取 v1 并提交 v2</b>
+          </button>
+          <button type="button" class="act-btn" data-act="1" aria-pressed="false">
+            <small>ACT 02 · B / v2</small>
+            <b>新进程读到最新 v2</b>
+          </button>
+          <button type="button" class="act-btn" data-act="2" aria-pressed="false">
+            <small>ACT 03 · 冲突拦停</small>
+            <b>旧写被拒，v2 未变</b>
+          </button>
+        </div>
+
+        <div class="stage">
+          <div class="stage-top">
+            <span class="actor" id="st-actor">工位 A · 初始读取并更新</span>
+            <span class="stamp muted" id="st-stamp">V1 → V2 COMMITTED</span>
+          </div>
+
+          <table class="ledger" aria-label="交接卡当前状态">
+            <tbody>
+              <tr><th>项目案例</th><td class="mono-val">synthetic:lamp（虚构台灯检修台账）</td></tr>
+              <tr><th>当前版本</th><td><span class="ver" id="st-ver">v1 → v2</span></td></tr>
+              <tr><th>唯一“下一步”</th><td class="mono-val" id="st-next">Recheck the loose connector.</td></tr>
+              <tr><th>执行结果</th><td id="st-result">客户端 A 读到 v1，完成确认后将台账推进到 v2。</td></tr>
+            </tbody>
+          </table>
+
+          <div class="note-box neutral" id="st-note" role="status" aria-live="polite">
+            第 1 幕：客户端 A 读取 v1「Recheck the loose connector.」，核对无误后提交更新，版本号升至 v2。
+          </div>
+
+          <div class="stage-foot">
+            <div class="step-nav">
+              <button type="button" class="nav-btn" id="btn-prev" disabled>上一幕</button>
+              <button type="button" class="nav-btn" id="btn-next">下一幕</button>
+            </div>
+            <span class="snap-meta" id="st-log">CLI: A / read v1 → committed as v2</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="perf">
+
+    <!-- Beat 3: Starter Path -->
+    <section id="start" aria-labelledby="start-title">
+      <div class="sec-head">
+        <h2 id="start-title">怎么开始：按需取用，零强制依赖</h2>
+        <span class="honest-tag">Python 3.10+ 标准库 · 单文件亦可</span>
+      </div>
+
+      <div class="paths">
+        <div class="path-row">
+          <div class="path-label">PATH 01<strong>纯 Markdown 起步</strong></div>
+          <div>
+            不需要安装任何软件。直接沿用单文件交接模板：<a class="inline-link" href="../docs/markdown-starter.md">../docs/markdown-starter.md</a>（亦附 <code>examples/AGENTS.md</code>）。工具能打开本地目录就直接读取，不能则在新窗口开头手动粘贴；绝不自动扫盘，也不抓取聊天记录。
+          </div>
+        </div>
+
+        <div class="path-row">
+          <div class="path-label">PATH 02<strong>本地离线验证</strong></div>
+          <div>
+            在仓库根目录运行一行标准库命令，零网络、零 API Key、零 npm、零后台常驻即可复现上方台灯防写脏演示：
+            <pre class="cmd"><span class="dim">$</span> python3 nexus.py demo</pre>
+            演示使用临时数据库；日常使用以 <code>--db</code> 选择数据库；若宿主支持 MCP，可在虚拟环境按需挂载默认只读的本地 stdio 服务：<code>python -m nexus.mcp_server --db path</code>。
+          </div>
+        </div>
+
+        <div class="bounds">
+          <span><b>明确边界：</b>不含终端执行、不含浏览器控制、不做云穿透、无遥测。</span>
+          <span><b>生态致敬：</b>沿用 AGENTS.md 与上游 MCP 互操作规范，聚焦“版本受控的交接习惯”。</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>NEXUS · 本地、与模型无关的项目交接套件</span>
+    <span>单文件离线页面 · 无外部脚本或追踪</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var acts=[
+    {
+      actor:"工位 A · 读取 v1 并提交更新",
+      stamp:"V1 → V2 COMMITTED",
+      stampCls:"stamp muted",
+      ver:"v1 → v2",
+      next:"Recheck the loose connector.",
+      result:"客户端 A 读到初始 v1，确认检修动作后提交更新，版本号写入 v2。",
+      note:"第 1 幕：客户端 A 读取 v1「Recheck the loose connector.」，确认后提交为 v2。",
+      noteCls:"note-box neutral",
+      log:"CLI: A / read v1 → verified update committed as v2"
+    },
+    {
+      actor:"工位 B · 全新进程接棒读取",
+      stamp:"APPROVED · V2",
+      stampCls:"stamp",
+      ver:"v2",
+      next:"Run a cold start and record the result.",
+      result:"新打开的进程 B 不依赖旧聊天记录，直接从台账读到已确认的 v2 下一步。",
+      note:"第 2 幕：新进程 B 接棒读取 v2「Run a cold start and record the result.」，状态一致通过。",
+      noteCls:"note-box",
+      log:"CLI: B / fresh process, read v2 (verified)"
+    },
+    {
+      actor:"工位 A · 携带过期 v1 尝试覆盖",
+      stamp:"STALE · REFUSED",
+      stampCls:"stamp red",
+      ver:"v2（未变）",
+      next:"Run a cold start and record the result.",
+      result:"A 基于旧基线 v1 写入被当场拒收（VERSION_CONFLICT）；若重发已成功提交的同一操作，则回放原回执、不重复落盘，台账保持 v2。",
+      note:"第 3 幕：旧版本写入触发 VERSION_CONFLICT 被拦停，v2 丝毫未变；成功操作原样重试返回原回执。",
+      noteCls:"note-box conflict",
+      log:"CLI: A / v1 write blocked: VERSION_CONFLICT · retry replayed, still v2"
+    }
+  ];
+  var idx=0;
+  var btns=document.querySelectorAll(".act-btn");
+  var prev=document.getElementById("btn-prev");
+  var next=document.getElementById("btn-next");
+  var el={
+    actor:document.getElementById("st-actor"),
+    stamp:document.getElementById("st-stamp"),
+    ver:document.getElementById("st-ver"),
+    next:document.getElementById("st-next"),
+    result:document.getElementById("st-result"),
+    note:document.getElementById("st-note"),
+    log:document.getElementById("st-log")
+  };
+  function render(n){
+    idx=Math.max(0,Math.min(acts.length-1,n));
+    var a=acts[idx];
+    el.actor.textContent=a.actor;
+    el.stamp.textContent=a.stamp;
+    el.stamp.className=a.stampCls;
+    el.ver.textContent=a.ver;
+    el.next.textContent=a.next;
+    el.result.textContent=a.result;
+    el.note.textContent=a.note;
+    el.note.className=a.noteCls;
+    el.log.textContent=a.log;
+    for(var i=0;i<btns.length;i++){
+      btns[i].setAttribute("aria-pressed",i===idx?"true":"false");
+    }
+    prev.disabled=idx===0;
+    next.disabled=idx===acts.length-1;
+  }
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener("click",function(){render(+this.getAttribute("data-act"))});
+  }
+  prev.addEventListener("click",function(){render(idx-1)});
+  next.addEventListener("click",function(){render(idx+1)});
+})();
+</script>
+</body>
+</html>

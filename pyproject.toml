@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexus-context-kit"
+version = "0.1.0rc1"
+description = "Local, versioned handoffs for projects shared by people and agents"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp==1.30.0"]
+
+[project.scripts]
+nexus = "nexus.cli:main"
+nexus-mcp = "nexus.mcp_server:main"
+
+[tool.setuptools.packages.find]
+include = ["nexus"]
