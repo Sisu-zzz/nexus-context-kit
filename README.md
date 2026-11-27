@@ -1,85 +1,45 @@
-# NEXUS (`nexus-context-kit`)
+# 把 GPT「聊天模式」当 Agent 用
 
-> 当前版本：`v0.1.0-rc.1`（公开候选版） · 离线演示无需付费账号
+**聊定了，就在原来的对话里说「照这个做」。执行结果留在本机项目里，下一个 Chat 打开就能接着做。**
 
-**别把项目记在聊天记录里，给下一个窗口留一张工位交接卡。**
+NEXUS 提供本地项目接续工具，以及一条让普通 Chat 操作自己 Mac 的接入路线。拿来接续的是项目里的**当前进度、验收依据和下一步**，你可以换窗口、换助手，再读同一份记录。
 
-NEXUS 是一套从私有 AI 工作台抽离的本地项目交接工具包。新对话可以从当前进度继续。两个客户端先后写回时，版本校验会拦住过期的更新。
+[马上试用](#马上试用) · [让普通 Chat 操作 Mac](docs/chat-on-mac.md) · [接入 MCP 客户端](docs/mcp.md) · [English](README.en.md)
 
-![开新对话，不必重头再讲。交接卡记下现状、下一步、依据和版本。](site/social-preview.png)
+## 马上试用
 
-- 静态概览页：[site/index.html](site/index.html)（在本地直接用浏览器打开即可查看）
-- 零依赖离线演示（Python 3.10+ 标准库，仓库根目录运行）：
+需要 **Python 3.10+** 和 Git。演示使用临时数据库，无需 API Key、模型或后台服务。
 
 ```bash
+git clone https://github.com/Sisu-zzz/nexus-context-kit.git
+cd nexus-context-kit
 python3 nexus.py demo
 ```
 
----
+![离线终端演示：新进程读到 V2，基于旧版本的写入返回 VERSION_CONFLICT。](assets/quickstart.gif)
 
-## 三条起步路线
+两个独立进程模拟两个客户端。第一个更新进度，第二个冷启动读到 V2。基于 V1 的写入被拒绝，同一操作重试会拿回原回执。你可以在终端复核这三个结果。
 
-### 1. 纯 Markdown 交接卡（不写代码）
-- 复制改写 [HANDOFF.md](examples/HANDOFF.md)。支持项目指令的工具可以再放一份 [AGENTS.md](examples/AGENTS.md)。[起步指南](docs/markdown-starter.md)附有可直接使用的开场话术。
-- 只要工具支持打开项目目录，或你愿意在新窗口开头手动粘贴简报，一份可手改的文件就够用。
-- **边界**：不会自动扫描电脑里的所有文件夹，也不会自动导入历史聊天记录。
+## 你想先跑哪一步
 
-### 2. 离线状态核心 CLI（Python 3.10+ 标准库）
-- **跑演示**：`python3 nexus.py demo` 内部自动使用临时数据库，无需提前建库、联网、API Key、`npm` 或后台常驻进程。它用虚构的“台灯检修台（lamp workbench）”模拟两个客户端：写入 `V1`（`Recheck the loose connector.`）→ 新进程读取 → 基于已知版本更新为 `V2`（`Run a cold start and record the result.`）→ 拦截旧版本的过期写入（stale write）→ 同操作 ID 幂等重放不重复应用。
-- **日常使用**：`get` / `set` 通过 `--db` 指定本地 SQLite 文件，每个主题维护一条当前「下一步」，带版本和依据。可以从 [直接复制的命令](docs/architecture.md#手动演练)开始。
+| 想做的事 | 从这里开始 |
+| --- | --- |
+| 普通 Chat 直接改我 Mac 上的项目 | [接上 Remote Desktop Commander，先验一份演示文本](docs/chat-on-mac.md) |
+| 打开新对话，让它知道上次做到哪 | [复制一张 Markdown 交接卡](docs/markdown-starter.md)，搭配 [AGENTS.md](examples/AGENTS.md) 让支持的工具先读它 |
+| 让本机 Agent 客户端可靠地更新同一个进度 | [配置本地 stdio MCP](docs/mcp.md)，或先试两条 [CLI 读写命令](docs/architecture.md#手动演练) |
 
-### 3. 可选本地 stdio MCP
-仅此模块需要 Python MCP SDK。在虚拟环境中安装：
+## 实际怎么用
 
-```bash
-python3 -m pip install -e '.[mcp]'
-```
+> 照这个做。验完，把改了什么、怎么验的、下一步是什么留在项目里。
 
-按宿主配置启动（**默认只读**；必须指向**已初始化的数据库**并使用**绝对路径**，写入需显式开启并带版本校验）：
+我们实测过一个网页草稿：普通 Chat 修改本机原件、重跑测试，保存后刷新还能读回原内容。另开普通 Chat，再让它先读项目记录，它指出了结果和下一步。 [完整案例和复现方式](docs/case-study.md)
 
-```bash
-python -m nexus.mcp_server --db /abs/path/to/nexus.db
-```
+GitHub 上这个包包含 **Markdown 模板、SQLite CLI 和可选的本地 stdio MCP**。ChatGPT 网页访问 Mac 由你单独连接的第三方工具提供。stdio 接口默认只读，选择开启写入时仍要求当前版本和操作 ID。 [工具的边界](docs/mcp.md)
 
-完整配置与安全边界见 [docs/mcp.md](docs/mcp.md)。
+## 往下看
 
----
+- [跨会话独立复核与学习用法](docs/learning-and-review.md)
+- [版本冲突、幂等和数据结构](docs/architecture.md)
+- [参与贡献](CONTRIBUTING.md) · [依赖与素材](docs/third-party.md) · [MIT 许可](LICENSE)
 
-## 公开版的运行边界
-
-- 项目交接通过你选择的本地文件或数据库进行。MCP 工具只处理这个数据库的接续字段，日常写入使用版本校验和操作回执。
-- [学习与复核指南](docs/learning-and-review.md)提供独立分窗作答、补课后回题和证据核验的手工方法。最后的判断仍靠外部证据。
-- 私有工作台曾实测普通 Chat 跨窗口读取，及独立作答、第三会话复核。相关账号授权、终端和通用本机工具由私有环境各自维护。
-
----
-
-## 与现有开源方案的关系
-
-NEXUS 在既有生态里只补一块极小的“交接一致性”拼图：
-- [AGENTS.md](https://agents.md/) 定义项目指令的入口。这里有一个可以复制的 [模板](examples/AGENTS.md)。
-- [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) 为可选的本地 stdio 接口提供协议实现。
-- [Basic Memory](https://github.com/basicmachines-co/basic-memory) 提供本地 Markdown 知识库，适合做相互关联的长期笔记。
-- [OpenViking](https://github.com/volcengine/OpenViking) 展示了分层管理大规模上下文的做法。NEXUS 保留的是日常接续所需的一条下一步。
-- [Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP) 是私有工作台使用过的本机工具层，公开包单独处理接续记录。
-
----
-
-## 文档目录
-
-- [docs/markdown-starter.md](docs/markdown-starter.md) — 纯 Markdown 交接卡起步
-- [examples/AGENTS.md](examples/AGENTS.md) — 示例项目指令模板
-- [docs/architecture.md](docs/architecture.md) — 存储结构、版本校验与幂等模型
-- [docs/mcp.md](docs/mcp.md) — 本地 stdio MCP 配置（已初始化库、绝对路径、只读/写入边界）
-- [docs/case-study.md](docs/case-study.md) — 新窗口读回的可复现实验与普通 Chat 实测案例
-- [docs/learning-and-review.md](docs/learning-and-review.md) — A/B 盲做复核、单问绕路与人工核验方法
-- [docs/design-notes.md](docs/design-notes.md) — 设计取舍与边界说明
-- [docs/third-party.md](docs/third-party.md) — 依赖、许可与资产
-- [LICENSE](LICENSE) — 开源许可证
-
----
-
-## English Overview
-
-**NEXUS (`nexus-context-kit`, `v0.1.0-rc.1`)** is a local, provider-neutral project handoff kit. Open [site/index.html](site/index.html) in a browser for a walkthrough or run `python3 nexus.py demo` with Python 3.10+ from the repo root. The offline lamp repair demo uses a temporary database to show how a fresh process reads the latest state, how stale updates are rejected, and how retries return the existing receipt.
-
-Normal `get`/`set` CLI commands use `--db` to target an explicit local SQLite file. For a no-code workflow, start with [docs/markdown-starter.md](docs/markdown-starter.md) and [examples/AGENTS.md](examples/AGENTS.md). Optional local stdio MCP (`python3 -m pip install -e '.[mcp]'` in a venv; `python -m nexus.mcp_server --db /abs/path/to/nexus.db`) is read-only by default and requires an initialized database with an absolute path—see [docs/mcp.md](docs/mcp.md). No shell, browser, cloud tunnel, general filesystem access, undo promise, or telemetry.
+如果它让你少重讲一次项目背景，欢迎给仓库一颗 ⭐。遇到复现问题，欢迎带上宿主、Python 版本和最短步骤发 [Issue](https://github.com/Sisu-zzz/nexus-context-kit/issues/new)。
